@@ -8,10 +8,25 @@ repository; the site renders the markdown at build time.
 
 - [Getting Started](/docs/getting-started) — account setup, FinTer install, and
   your first layout.
-- [API Reference](/docs/api) — authentication, credits, errors, and every REST
-  endpoint.
-- [WebSocket Protocol](/docs/api#12-websocket-ws) — protocol 2 frames,
-  requirement kinds, sequencing, and heartbeats.
+
+## API reference
+
+- [API Reference](/docs/api) — authentication, credits, conventions, errors,
+  and the endpoint index.
+- [Catalog](/docs/api/catalog) — enabled exchanges and the markets each one
+  lists.
+- [Live market data](/docs/api/live-market-data) — ticker, order book, trades,
+  and candles.
+- [Historical market data](/docs/api/history) — order-book/L1 history, trade
+  tape, and footprint.
+- [Auxiliary feeds](/docs/api/feeds) — market caps, Fear & Greed, newsfeed, and
+  the market-cap stream.
+- [WebSocket protocol](/docs/api/websocket) — protocol 2 frames, requirement
+  kinds, sequencing, and leases.
+- [WebSocket payloads](/docs/api/websocket-payloads) — per-kind snapshot and
+  delta shapes.
+- [Operations](/docs/api/operations) — caches, retries, retention, and
+  versioning.
 
 ## Related links
 

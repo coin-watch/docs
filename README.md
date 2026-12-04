@@ -22,15 +22,26 @@ building the site; promote content to `main` for a release ref.
 | --- | --- | --- |
 | `index.md` | `/docs` | Documentation hub and guide index |
 | `getting-started.md` | `/docs/getting-started` | Account, exchange keys, first layout |
-| `api.md` | `/docs/api` | Public REST and WebSocket API reference |
+| `api/index.md` | `/docs/api` | API reference: auth, credits, conventions, errors, endpoint index |
+| `api/catalog.md` | `/docs/api/catalog` | Exchange and symbol catalog |
+| `api/live-market-data.md` | `/docs/api/live-market-data` | Live ticker, order book, trades, and candles |
+| `api/history.md` | `/docs/api/history` | Order-book/L1 history, trade history, footprint |
+| `api/feeds.md` | `/docs/api/feeds` | Market caps, Fear & Greed, newsfeed, market-cap stream |
+| `api/websocket.md` | `/docs/api/websocket` | `/ws` handshake, frames, requirement kinds, leases |
+| `api/websocket-payloads.md` | `/docs/api/websocket-payloads` | Per-kind snapshot and delta payloads |
+| `api/operations.md` | `/docs/api/operations` | Caches, retries, lag, retention, versioning |
 | `public-api.md` | — | Cross-repo public API contract and rollout rules |
 
 ## Editing
 
 - Markdown is rendered with the `marked` build already vendored by CoinWatch.
 - Fenced code blocks, tables, and relative links are supported.
-- `/docs/api` heading anchors are generated from the heading text; if you link
-  to a section, keep the heading stable or update the table of contents.
+- Each page is one file with a single H1; the site uses that H1 as the page
+  title and builds the table of contents from the H2/H3 headings.
+- Heading anchors are generated from the heading text; if you link to a section,
+  keep the heading stable or update the link.
+- Adding or renaming a page under `api/` also needs a matching entry in
+  CoinWatch (`src/lib/docs/docs-nav.ts` and `src/lib/server/docs-content.ts`).
 - Do not put secrets, private endpoints, or production credentials in this
   repository; it is public.
 - Internal engineering notes stay in the workspace and are intentionally

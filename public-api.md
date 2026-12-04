@@ -6,7 +6,7 @@ CoinWatch is the only client-facing API. Browsers and FinTer call
 `/api/v1/*` and `/ws` on the CoinWatch origin; they never call the
 `realtime-ondemand` data plane (`demand.coinwat.ch`) directly. The full
 endpoint-by-endpoint reference lives in
-[`api.md`](./api.md). This file records the
+[`api/`](./api/). This file records the
 cross-repo contract, ownership, and rollout rules.
 
 ## Ownership
@@ -96,7 +96,7 @@ data-plane key and must never be a `PUBLIC_*` variable.
 1. Add the field/route/requirement in `realtime-ondemand` and update
    `packages/contracts` first. Keep it additive.
 2. Add or update the CoinWatch relay (path, validation, credit channel) and
-   document it in `api.md`.
+   document it in the relevant `api/` page.
 3. Ship the client change only after the relay returns the new shape. Keep old
    clients compatible until the producer and relay are deployed everywhere.
 4. Update this file when the public surface, cost, auth, or invariant changes.
