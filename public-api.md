@@ -1,6 +1,6 @@
 # Public API contract
 
-Status: current, 2026-12-04.
+Status: current, 2026-12-05.
 
 CoinWatch is the only client-facing API. Browsers and FinTer call
 `/api/v1/*` and `/ws` on the CoinWatch origin; they never call the
@@ -15,7 +15,7 @@ cross-repo contract, ownership, and rollout rules.
 | --- | --- | --- |
 | REST `/api/v1/*` relay, auth, credits, error mapping | `coinwatch` | `coinwatch/src/lib/server/gateway.ts`, `coinwatch/src/routes/api/v1/*` |
 | Live feed payloads, requirements, WebSocket frames | `realtime-ondemand` | `realtime-ondemand/packages/contracts/src/{messages,requirements,ws}.ts` |
-| Historical candles, order book/L1, trades, footprint bodies | `realtime-ondemand` | `realtime-ondemand/packages/contracts/src/history.ts` |
+| Historical candles, order book/L1, trades, delta, footprint, profile bodies | `realtime-ondemand` | `realtime-ondemand/packages/contracts/src/history.ts` |
 | Market-cap and news proxies | `coinwatch` relays `cap.coinwat.ch` / `newsfeed.coinwat.ch` | Respective service |
 | Native client consumption | `FinTer` | `FinTer/src/data/*` |
 
@@ -30,13 +30,16 @@ then clients.
 | `GET /api/v1/exchanges` | `GET {api}/api/v1/exchanges` | 0 | No | Adapter catalog |
 | `GET /api/v1/symbols` | `GET {api}/api/v1/symbols` | 0 | No | `exchange` required; `type` currently ignored |
 | `GET /api/v1/ticker` | `GET {api}/api/v1/ticker` | 1 | Yes | Raw `TickerSnapshot` |
-| `GET /api/v1/orderbook` | `GET {api}/api/v1/orderbook` | 2 | Yes | Raw book snapshot |
-| `GET /api/v1/trades` | `GET {api}/api/v1/trades` | 2 | Yes | `{ success, trades, partial }` |
+| `GET /api/v1/orderbook` | live snapshot, `{origin}/history/l1`, or `{origin}/history/orderbook` | 2 / 1 / 3 | Yes | One endpoint; `depth=1` is L1; history via `since`/`until` |
+| `GET /api/v1/trades` | live tape or `{origin}/history/trades` | 2 / 3 | Yes | One endpoint; history via `since`/`until` |
+| `GET /api/v1/delta` | `{origin}/snapshot/delta` or `{origin}/history/delta` | 2 / 3 | Yes | One endpoint |
+| `GET /api/v1/footprint` | `{origin}/snapshot/footprint` or `{origin}/history/footprint` | 2 / 3 | Yes | One endpoint |
+| `GET /api/v1/profile` | `{origin}/snapshot/profile` or `{origin}/history/profile` | 2 / 3 | Yes | One endpoint |
 | `GET /api/v1/ohlcv` | `GET {api}/api/v1/ohlcv` | 2 | Yes | `{ success, data }`; contiguous candles |
-| `GET /api/v1/orderbook/history` | `GET {origin}/history/orderbook` | 3 | Yes | Canonical `OrderbookHistory` |
-| `GET /api/v1/ticker/history` | `GET {origin}/history/l1` | 1 | Yes | Canonical `L1History` |
-| `GET /api/v1/trades/history` | `GET {origin}/history/trades` | 3 | Yes | Canonical `TradesHistory`, cursor pagination |
-| `GET /api/v1/orderflow/footprint` | `GET {origin}/history/footprint` | 3 | Yes | Canonical `FootprintHistory` |
+| `GET /api/v1/orderbook/history` | `GET {origin}/history/orderbook` | 3 | Yes | Deprecated alias |
+| `GET /api/v1/ticker/history` | `GET {origin}/history/l1` | 1 | Yes | Deprecated alias; L1 via `orderbook?depth=1` |
+| `GET /api/v1/trades/history` | `GET {origin}/history/trades` | 3 | Yes | Deprecated alias |
+| `GET /api/v1/orderflow/footprint` | `GET {origin}/history/footprint` | 3 | Yes | Deprecated alias |
 | `WS /ws` | `wss://{data-plane}/ws` | — | Relay-injected key | Protocol 2 |
 | `WS /ws/market-caps` | `wss://cap.coinwat.ch/ws` | — | No | Separate snapshot/delta stream |
 | `GET /api/market-caps` | `https://cap.coinwat.ch/market-caps` | 0 | No | First-party proxy |
@@ -54,8 +57,9 @@ data-plane key and must never be a `PUBLIC_*` variable.
   `x-api-key: cw_...` (a CoinWatch account API key).
 - Catalog routes are open and free. Metered routes return `401` when metering
   is enabled and no valid credential is present.
-- Costs: ticker 1, ticker history 1, orderbook 2, trades 2, ohlcv 2, orderbook
-  history 3, trades history 3, footprint history 3.
+- Costs: ticker 1, ohlcv 2, orderbook L2 2, orderbook L1 history 1, orderbook
+  history 3, trades 2/3, delta 2/3, footprint 2/3, profile 2/3. The unified
+  routes charge the live or history price based on `since`/`until`.
 - Charge dedupe: at most one charge per user per endpoint per 15 s (per symbol
   for history). Identical responses replay for 15 s (live), 10 s (history), or
   2 s when `queued`/`partial`.
@@ -82,9 +86,10 @@ data-plane key and must never be a `PUBLIC_*` variable.
    Batched trade deltas carry `first_seq`/`last_seq`.
 8. **`reset: true` replaces state.** It is omitted for trade snapshots because
    those are bounded tails, not resets.
-9. **Historical bodies are canonical.** `/api/v1/orderbook/history` and
-   `/api/v1/ticker/history` return `realtime-ondemand` bodies, not the legacy
-   `{ success, data }` aliases. Clients must parse the canonical fields.
+9. **Unified bodies are normalized.** `/api/v1/orderbook`, `/api/v1/trades`,
+   `/api/v1/delta`, `/api/v1/footprint`, and `/api/v1/profile` return the
+   documented envelope in both modes. The deprecated `/history` aliases keep
+   their canonical `realtime-ondemand` bodies for existing clients.
 10. **`queued` / `partial` are honest.** `queued` means "backfill enqueued, poll
     again"; `partial` means "the window edge is clipped or coverage is
     missing". Do not treat either as a complete result.
@@ -109,7 +114,8 @@ data-plane key and must never be a `PUBLIC_*` variable.
   (`.github/workflows/ci.yml`). `pnpm check` and `pnpm lint` are not the gate
   yet.
 - Contract tests in `coinwatch/tests/*.test.mjs` cover the gateway parameter
-  validation, charge/refund behavior, trade history, and footprint relay.
+  validation, charge/refund behavior, unified endpoint normalization, the
+  docs sidebar/markdown, and the legacy trade/footprint relays.
 - `realtime-ondemand` contract tests cover requirements, topics, history
   parsing, and feed-store sequencing.
 - WS smoke tests should cover: hello/ack/snapshot ordering, `seq` gap →

@@ -33,8 +33,8 @@ the OHLCV fallback and the candle tail reconciliation.
 - Order book / L1 history: 1 h lag, 7 d lookback, change-only 1 s samples.
   Stored depth is 50; L1 is derived from the same samples.
 - Raw trades: 3 s lag, 14 d retention, `FINAL` deduplicated reads.
-- Footprint: 3 s lag, 14 d retention, on-demand CHD backfill for uncovered
-  closed hours.
+- Delta/CVD, footprint, profile: computed from the trade tape, 14 d retention.
+  Footprint additionally uses on-demand CHD backfill for uncovered closed hours.
 - Live `/ws` book frames are exchange snapshots (10 Hz conflated); history is
   1 s change-only. A history-to-live switch changes resolution; do not expect a
   like-for-like series.
@@ -51,6 +51,9 @@ the OHLCV fallback and the candle tail reconciliation.
 
 - `/api/v1` is additive. New response fields can appear without notice; clients
   must ignore unknown fields.
+- On the unified market-data routes, `since`/`until`/`cursor` select historical
+  mode. A legacy live client that used `since` only as a trade filter must drop
+  it or move to an explicit historical request.
 - A breaking change requires a new path version (`/api/v2`) or a new WebSocket
   protocol version. Do not silently change field meaning or units.
 - WebSocket capabilities are negotiated per session. A server may add a
@@ -64,6 +67,7 @@ the OHLCV fallback and the candle tail reconciliation.
 
 | Date | Change |
 | --- | --- |
+| 2026-12-05 | Unify REST market data: one endpoint per data type, live/history selected by `since`/`until`; add `delta` and `profile`; `depth=1` adds L1; keep `/history` aliases |
 | 2026-12-04 | Complete REST + WebSocket reference; document footprint, trade history, cursor pagination, metering, and auxiliary feeds |
 | 2026-11 | Add metered `/api/v1/orderflow/footprint` relay and queued-backfill refunds |
 | 2026-11 | Add metered `/api/v1/trades/history` relay |

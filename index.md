@@ -15,10 +15,11 @@ repository; the site renders the markdown at build time.
   and the endpoint index.
 - [Catalog](/docs/api/catalog) — enabled exchanges and the markets each one
   lists.
-- [Live market data](/docs/api/live-market-data) — ticker, order book, trades,
-  and candles.
-- [Historical market data](/docs/api/history) — order-book/L1 history, trade
-  tape, and footprint.
+- [Market data](/docs/api/market-data) — unified trades, order book L1/L2,
+  delta, footprint, and profile; live or historical via `since`/`until`.
+- [Live market data (legacy)](/docs/api/live-market-data) — old live shapes.
+- [Historical market data (legacy)](/docs/api/history) — deprecated `/history`
+  aliases.
 - [Auxiliary feeds](/docs/api/feeds) — market caps, Fear & Greed, newsfeed, and
   the market-cap stream.
 - [WebSocket protocol](/docs/api/websocket) — protocol 2 frames, requirement

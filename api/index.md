@@ -1,6 +1,6 @@
 # CoinWatch Public API
 
-Status: current, 2026-12-04. This is the canonical client-facing reference for
+Status: current, 2026-12-05. This is the canonical client-facing reference for
 the market-data API. CoinWatch is the only public endpoint: clients never call
 the `realtime-ondemand` data plane (`demand.coinwat.ch`) directly.
 
@@ -16,8 +16,9 @@ Contract owners:
 | Page | Covers |
 | --- | --- |
 | [Catalog](/docs/api/catalog) | `GET /api/v1/exchanges`, `GET /api/v1/symbols` |
-| [Live market data](/docs/api/live-market-data) | `ticker`, `orderbook`, `trades`, `ohlcv` |
-| [Historical market data](/docs/api/history) | Order-book/L1 history, trade history, footprint |
+| [Unified market data](/docs/api/market-data) | `trades`, `orderbook` (L1/L2), `delta`, `footprint`, `profile` |
+| [Live market data (legacy)](/docs/api/live-market-data) | `ticker`, old live shapes |
+| [Historical market data (legacy)](/docs/api/history) | Deprecated `/history` routes |
 | [Auxiliary first-party feeds](/docs/api/feeds) | Market caps, Fear & Greed, newsfeed, `/ws/market-caps` |
 | [WebSocket protocol](/docs/api/websocket) | `/ws` handshake, frames, requirement kinds, sequencing, leases |
 | [WebSocket payloads](/docs/api/websocket-payloads) | Per-kind snapshot and delta shapes |
@@ -31,7 +32,7 @@ CoinWatch exposes two client-facing transports:
 
 | Transport | Path | Use |
 | --- | --- | --- |
-| REST | `/api/v1/*` | Catalog, live snapshots, historical candles, order-book/L1 history, trade tape, footprint |
+| REST | `/api/v1/*` | Catalog and unified market data: live or historical selected by `since`/`until` |
 | WebSocket | `/ws` | Live multiplexed market data, protocol 2 |
 | WebSocket | `/ws/market-caps` | Market-cap snapshot and delta stream |
 | REST (first-party) | `/api/market-caps`, `/api/fng`, `/api/newsfeed/articles` | Auxiliary feeds used by FinTer and the dashboard |
@@ -97,13 +98,16 @@ A missing, expired, inactive, or unknown credential returns `401`:
 | Endpoint | Credit channel | Cost |
 | --- | --- | --- |
 | `GET /api/v1/ticker` | `ticker` | 1 |
-| `GET /api/v1/ticker/history` | `ticker_history` | 1 |
-| `GET /api/v1/orderbook` | `orderbook` | 2 |
-| `GET /api/v1/trades` | `trades` | 2 |
+| `GET /api/v1/orderbook` | `orderbook` / `ticker_history` / `orderbook_history` | 2 live; 1 L1 history; 3 L2 history |
+| `GET /api/v1/trades` | `trades` / `trades_history` | 2 live; 3 history |
+| `GET /api/v1/delta` | `delta` / `delta_history` | 2 live; 3 history |
+| `GET /api/v1/footprint` | `footprint` / `footprint_history` | 2 live; 3 history |
+| `GET /api/v1/profile` | `profile` / `profile_history` | 2 live; 3 history |
 | `GET /api/v1/ohlcv` | `ohlcv` | 2 |
-| `GET /api/v1/orderbook/history` | `orderbook_history` | 3 |
-| `GET /api/v1/trades/history` | `trades_history` | 3 |
-| `GET /api/v1/orderflow/footprint` | `footprint_history` | 3 |
+| `GET /api/v1/ticker/history` | `ticker_history` | 1; deprecated alias |
+| `GET /api/v1/orderbook/history` | `orderbook_history` | 3; deprecated alias |
+| `GET /api/v1/trades/history` | `trades_history` | 3; deprecated alias |
+| `GET /api/v1/orderflow/footprint` | `footprint_history` | 3; deprecated alias |
 | `GET /api/v1/exchanges` | — | 0 |
 | `GET /api/v1/symbols` | — | 0 |
 
@@ -242,13 +246,16 @@ misconfigured; report it rather than retrying with a different key.
 | GET | `/api/v1/exchanges` | No | 0 | Enabled exchange adapters |
 | GET | `/api/v1/symbols` | No | 0 | Active markets for one exchange |
 | GET | `/api/v1/ticker` | Yes | 1 | Last price and 24 h snapshot |
-| GET | `/api/v1/orderbook` | Yes | 2 | Top-of-book snapshot |
-| GET | `/api/v1/trades` | Yes | 2 | Recent trade tape |
+| GET | `/api/v1/orderbook` | Yes | 2 / 1 / 3 | L1 (`depth=1`) and L2; history when `since`/`until` present; L1 history costs 1 |
+| GET | `/api/v1/trades` | Yes | 2 / 3 | Trade tape; history when `since`/`until` present |
+| GET | `/api/v1/delta` | Yes | 2 / 3 | Delta/CVD bars; history when `since`/`until` present |
+| GET | `/api/v1/footprint` | Yes | 2 / 3 | Footprint bars; history when `since`/`until` present |
+| GET | `/api/v1/profile` | Yes | 2 / 3 | Session profile; history when `since`/`until` present |
 | GET | `/api/v1/ohlcv` | Yes | 2 | Candles from ClickHouse, with exchange fallback |
-| GET | `/api/v1/orderbook/history` | Yes | 3 | Change-only L2 history at 1 s |
-| GET | `/api/v1/ticker/history` | Yes | 1 | Change-only L1 history at 1 s |
-| GET | `/api/v1/trades/history` | Yes | 3 | Raw trade tape, cursor-paginated |
-| GET | `/api/v1/orderflow/footprint` | Yes | 3 | Historical footprint bars |
+| GET | `/api/v1/orderbook/history` | Yes | 3 | Deprecated alias; use `/api/v1/orderbook` |
+| GET | `/api/v1/ticker/history` | Yes | 1 | Deprecated alias; L1 via `/api/v1/orderbook?depth=1` |
+| GET | `/api/v1/trades/history` | Yes | 3 | Deprecated alias; use `/api/v1/trades` |
+| GET | `/api/v1/orderflow/footprint` | Yes | 3 | Deprecated alias; use `/api/v1/footprint` |
 | WS | `/ws` | Relay-injected | — | Live market data, protocol 2 |
 | WS | `/ws/market-caps` | No | — | Market-cap snapshot/delta stream |
 | GET | `/api/market-caps` | No | 0 | Market-cap snapshot |

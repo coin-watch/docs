@@ -1,5 +1,7 @@
 # Live market data
 
+> Deprecated routing. Use the unified [market data](/docs/api/market-data) endpoints. The shapes below are the legacy live responses kept for existing clients.
+
 Live routes read the exchange through the data plane's snapshot layer. They are
 not a history store; use the history endpoints for older data.
 
@@ -118,7 +120,8 @@ levels than `limit`; an empty side is `[]`. The upstream snapshot is cached for
 | `partial` | boolean | `true` only when `since` was supplied and the exchange row cap was hit |
 
 `partial` is not a pagination cursor. For older trades use
-`GET /api/v1/trades/history`.
+`GET /api/v1/trades?since=...&until=...`; `/api/v1/trades/history` remains a
+deprecated alias.
 
 **Errors:** `400 missing_parameter`, `401`, `402`, `502` with
 `{ "success": false, "error": "trades unavailable" }`.

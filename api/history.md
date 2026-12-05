@@ -1,5 +1,7 @@
 # Historical market data
 
+> Deprecated routing. Use the unified [market data](/docs/api/market-data) endpoints; the `/history` paths below remain as migration aliases.
+
 These routes read the history store, not the exchange. The window rules below apply
 to every route on this page.
 
