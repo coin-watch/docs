@@ -165,7 +165,10 @@ no fixed `row_size`; `price_low`/`price_high` give each row's span.
 `delta`, `footprint`, and `profile` live responses come from the order-flow
 cache, not from a direct exchange call. A live request refreshes the trade-feed
 demand lease (45 s), but the first call can still return `404 snapshot
-unavailable` while the order-flow process warms up; retry once. Default
+unavailable` while the order-flow process warms up; retry once. Live responses
+ignore history-only paging controls (`limit`, and `rows`/`row_size` for
+footprint/profile); the snapshot uses the order-flow process configuration.
+Default
 order-flow timeframes are `1m`, `5m`, `15m`, and `1h`; other timeframes have no
 live snapshot. Historical requests are unaffected.
 
