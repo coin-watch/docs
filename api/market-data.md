@@ -28,7 +28,7 @@ any of them the route returns live data.
 | --- | --- | --- | --- |
 | `exchange` | string | Yes | Adapter id, lowercased by the relay |
 | `symbol` | string | Yes | Unified symbol; `:` preserved for historical mode |
-| `type` | string | No | `spot`, `swap`, or `future`; default `spot` |
+| `type` | string | No | `spot`, `swap`, or `future`; default `spot`, or `swap` when the symbol contains `:` |
 | `since` | integer | No | Epoch ms, inclusive. Selects historical mode |
 | `until` | integer | No | Epoch ms, exclusive. Selects historical mode |
 | `limit` | integer | No | Endpoint-specific cap |
