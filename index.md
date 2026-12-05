@@ -17,9 +17,8 @@ repository; the site renders the markdown at build time.
   lists.
 - [Market data](/docs/api/market-data) — unified trades, order book L1/L2,
   delta, footprint, and profile; live or historical via `since`/`until`.
-- [Live market data (legacy)](/docs/api/live-market-data) — old live shapes.
-- [Historical market data (legacy)](/docs/api/history) — deprecated `/history`
-  aliases.
+- [Live quotes and candles](/docs/api/live-market-data) — ticker and OHLCV.
+- [Historical aliases](/docs/api/history) — deprecated `/history` routes.
 - [Auxiliary feeds](/docs/api/feeds) — market caps, Fear & Greed, newsfeed, and
   the market-cap stream.
 - [WebSocket protocol](/docs/api/websocket) — protocol 2 frames, requirement

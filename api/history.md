@@ -1,9 +1,9 @@
-# Historical market data
+# Historical aliases
 
-> Deprecated routing. Use the unified [market data](/docs/api/market-data) endpoints; the `/history` paths below remain as migration aliases.
+> Deprecated routing. Use the unified [market data](/docs/api/market-data) endpoints; the routes below remain as migration aliases with their original bodies.
 
-These routes read the history store, not the exchange. The window rules below apply
-to every route on this page.
+These deprecated routes read the history store, not the exchange. The window
+rules below apply to every route on this page.
 
 ## Common window rules
 
@@ -22,10 +22,10 @@ cutoff = floor((now - 1h) / 1h) * 1h
 the lag returns `400 data is not available yet`. A `since` older than the
 lookback cap returns `400` with a lookback message.
 
-These routes preserve the ccxt colon form for perpetual symbols
-(`BTC/USDT:USDT`). They return the canonical `realtime-ondemand` bodies, not the
-legacy `/api/v1/orderbook/history` aliases. The body is not wrapped in
-`{ success, data }`.
+These aliases preserve the ccxt colon form for perpetual symbols
+(`BTC/USDT:USDT`) and return the canonical `realtime-ondemand` bodies. The body
+is not wrapped in `{ success, data }`. New clients should use the unified
+envelope instead.
 
 `queued: true` means an asynchronous backfill was enqueued. Poll the same
 request again. `partial: true` means the stored state does not cover the exact

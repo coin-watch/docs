@@ -25,7 +25,7 @@ building the site; promote content to `main` for a release ref.
 | `api/index.md` | `/docs/api` | API reference: auth, credits, conventions, errors, endpoint index |
 | `api/catalog.md` | `/docs/api/catalog` | Exchange and symbol catalog |
 | `api/market-data.md` | `/docs/api/market-data` | Unified live/history trades, order book L1/L2, delta, footprint, profile |
-| `api/live-market-data.md` | `/docs/api/live-market-data` | Legacy live ticker shapes (deprecated routing) |
+| `api/live-market-data.md` | `/docs/api/live-market-data` | Ticker and OHLCV; order book/trades are unified |
 | `api/history.md` | `/docs/api/history` | Deprecated `/history` aliases |
 | `api/feeds.md` | `/docs/api/feeds` | Market caps, Fear & Greed, newsfeed, market-cap stream |
 | `api/websocket.md` | `/docs/api/websocket` | `/ws` handshake, frames, requirement kinds, leases |

@@ -17,8 +17,8 @@ Contract owners:
 | --- | --- |
 | [Catalog](/docs/api/catalog) | `GET /api/v1/exchanges`, `GET /api/v1/symbols` |
 | [Unified market data](/docs/api/market-data) | `trades`, `orderbook` (L1/L2), `delta`, `footprint`, `profile` |
-| [Live market data (legacy)](/docs/api/live-market-data) | `ticker`, old live shapes |
-| [Historical market data (legacy)](/docs/api/history) | Deprecated `/history` routes |
+| [Live quotes and candles](/docs/api/live-market-data) | `ticker`, `ohlcv`; order book/trades are unified |
+| [Historical aliases](/docs/api/history) | Deprecated `/history` routes |
 | [Auxiliary first-party feeds](/docs/api/feeds) | Market caps, Fear & Greed, newsfeed, `/ws/market-caps` |
 | [WebSocket protocol](/docs/api/websocket) | `/ws` handshake, frames, requirement kinds, sequencing, leases |
 | [WebSocket payloads](/docs/api/websocket-payloads) | Per-kind snapshot and delta shapes |

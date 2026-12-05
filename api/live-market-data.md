@@ -1,9 +1,8 @@
-# Live market data
+# Live quotes and candles
 
-> Deprecated routing. Use the unified [market data](/docs/api/market-data) endpoints. The shapes below are the legacy live responses kept for existing clients.
-
-Live routes read the exchange through the data plane's snapshot layer. They are
-not a history store; use the history endpoints for older data.
+Ticker and OHLCV still use their live routes. Order book and trades moved to the
+unified [market data](/docs/api/market-data) reference and return the documented
+envelope in both live and historical modes.
 
 ## `GET /api/v1/ticker`
 
@@ -51,80 +50,12 @@ The upstream ticker snapshot is cached for 1 second.
 **Errors:** `400 missing_parameter`, `401`, `402`, `502` with
 `{ "success": false, "error": "ticker unavailable" }`.
 
-## `GET /api/v1/orderbook`
+## Order book and trades
 
-**Parameters**
-
-| Name | Type | Required | Default | Notes |
-| --- | --- | --- | --- | --- |
-| `exchange` | string | Yes | — | Adapter id |
-| `symbol` | string | Yes | — | Unified symbol |
-| `limit` | integer | No | `20` | Clamped to 1..500 |
-| `type` | string | No | `spot` | `spot`, `swap`, or `future` |
-
-**Response**
-
-```json
-{
-  "bids": [[63149.9, 1.2], [63149.8, 0.4]],
-  "asks": [[63150.1, 0.8], [63150.2, 1.1]],
-  "timestamp": 1795012860000
-}
-```
-
-Levels are `[price, amount]`, best price first. The exchange may return fewer
-levels than `limit`; an empty side is `[]`. The upstream snapshot is cached for
-500 ms.
-
-**Errors:** `400 missing_parameter`, `401`, `402`, `502` with
-`{ "success": false, "error": "orderbook unavailable" }`.
-
-## `GET /api/v1/trades`
-
-**Parameters**
-
-| Name | Type | Required | Default | Notes |
-| --- | --- | --- | --- | --- |
-| `exchange` | string | Yes | — | Adapter id |
-| `symbol` | string | Yes | — | Unified symbol |
-| `limit` | integer | No | `60` | Clamped to 1..5000 |
-| `since` | integer | No | — | Epoch ms; keep trades at or after this time |
-| `type` | string | No | `spot` | `spot`, `swap`, or `future` |
-
-**Response**
-
-```json
-{
-  "success": true,
-  "partial": false,
-  "trades": [
-    {
-      "id": "3928171",
-      "timestamp": 1795012860000,
-      "symbol": "BTC/USDT",
-      "side": "buy",
-      "amount": 0.01,
-      "price": 63150
-    }
-  ]
-}
-```
-
-| Field | Type | Notes |
-| --- | --- | --- |
-| `id` | string | Exchange trade id, or a synthesized id |
-| `timestamp` | number | Exchange trade time, epoch ms |
-| `side` | `buy`, `sell`, or null | Taker side; `null` when the venue does not expose it |
-| `amount` | number | Base amount |
-| `price` | number | Price |
-| `partial` | boolean | `true` only when `since` was supplied and the exchange row cap was hit |
-
-`partial` is not a pagination cursor. For older trades use
-`GET /api/v1/trades?since=...&until=...`; `/api/v1/trades/history` remains a
-deprecated alias.
-
-**Errors:** `400 missing_parameter`, `401`, `402`, `502` with
-`{ "success": false, "error": "trades unavailable" }`.
+`GET /api/v1/orderbook` and `GET /api/v1/trades` are documented in
+[unified market data](/docs/api/market-data). Use `depth=1` for L1, `depth=20`
+or `50` for L2, and `since`/`until` for history. Their old raw snapshot shapes
+are not returned by these routes anymore.
 
 ## `GET /api/v1/ohlcv`
 
