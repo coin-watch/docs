@@ -69,6 +69,7 @@ the OHLCV fallback and the candle tail reconciliation.
 
 | Date | Change |
 | --- | --- |
+| 2026-12-06 | Narrow the advertised catalog to the eight CryptoHFTData-covered adapters; preserve ccxt settle symbols on live routes |
 | 2026-12-05 | Unify REST market data: one endpoint per data type, live/history selected by `since`/`until`; add `delta` and `profile`; `depth=1` adds L1; keep `/history` aliases |
 | 2026-12-04 | Complete REST + WebSocket reference; document footprint, trade history, cursor pagination, metering, and auxiliary feeds |
 | 2026-11 | Add metered `/api/v1/orderflow/footprint` relay and queued-backfill refunds |
