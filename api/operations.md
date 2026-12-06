@@ -41,7 +41,9 @@ the OHLCV fallback and the candle tail reconciliation.
 
 ### Symbols and market type
 
-- Binance `swap` maps to `binanceusdm`; `future` maps to `binancecoinm`.
+- Binance `swap` maps to `binanceusdm`; `future` still maps to `binancecoinm`
+  for compatibility, but COIN-M is not in the advertised catalog because CHD
+  has no COIN-M history.
 - Exchange ids ending in `usdm`, `coinm`, or `futures` are derivative adapters
   regardless of `type`.
 - Spot and derivative symbols can share a base/quote; use the market type and

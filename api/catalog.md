@@ -30,7 +30,8 @@ Returns the exchange adapters enabled in the current deployment.
 
 The list comes from the data plane's adapter catalog. It is not limited to the
 symbols currently streaming; it can change between deployments, so fetch it
-instead of hard-coding ids.
+instead of hard-coding ids. Only venues with live ccxt.pro support and
+historical backfill coverage are advertised.
 
 **Errors:** `503 config_error`, `503 gateway_timeout`, `504 gateway_timeout`.
 
