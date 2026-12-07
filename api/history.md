@@ -40,7 +40,7 @@ valid for the covered part.
 | --- | --- | --- | --- | --- |
 | `exchange` | string | Yes | — | Adapter id |
 | `symbol` | string | Yes | — | Unified symbol; `:` preserved |
-| `type` | string | No | `spot` | `spot`, `swap`, or `future` |
+| `type` | string | No | inferred from `symbol` | `spot`, `swap`, or `future` |
 | `since` | integer | No | `until - limit * 1000` | Epoch ms, inclusive |
 | `until` | integer | No | lag cutoff | Epoch ms, inclusive |
 | `limit` | integer | No | `1000` | 1..20000 samples |
@@ -231,7 +231,7 @@ data is not available yet`; `400 since is older than TRADES_MAX_LOOKBACK_DAYS
 | `symbol` | string | Yes | — | Unified symbol; `:` preserved |
 | `timeframe` | string | Yes | — | `1s`, `1m`, `3m`, `5m`, `15m`, `30m`, `1h`, `2h`, `4h`, `6h`, `8h`, `12h`, `1d` |
 | `row_size` | number | Yes | — | Positive price span per row, in quote units |
-| `type` | string | No | `swap` if symbol has `:`, else `spot` | `spot`, `swap`, or `future` |
+| `type` | string | No | inferred from `symbol` | `spot`, `swap`, or `future`; Binance COIN-M (`BTC/USD:BTC`) resolves to `future` |
 | `since` | integer | No | `until - 60s` | Epoch ms |
 | `until` | integer | No | `now - 3s` | Epoch ms; clamped to the lag cutoff |
 | `limit` | integer | No | `500` | 1..2000 bars |

@@ -167,10 +167,16 @@ The same response carries `X-Credits-Remaining` and `X-Credits-Required`.
 - URL-encode `/` in a query string as `%2F`: `symbol=BTC%2FUSDT`.
 - Live endpoints normalize `:` to `/` before forwarding. Historical endpoints
   preserve `:` because the history tables key on the ccxt instrument.
-- `type` is `spot`, `swap`, or `future`. The default is `spot`, except footprint
-  defaults to `swap` when the symbol contains `:`. Exchange ids ending in
-  `usdm`, `coinm`, or `futures` resolve to their derivative market regardless of
-  `type`.
+- `type` is `spot`, `swap`, or `future`. When omitted, it is inferred from the
+  symbol: no settle suffix is `spot`, `:USDT`/`:USDC` is `swap`, a dated
+  `-YYMMDD` contract is `future`, and Binance `BTC/USD:BTC` (settle equals base)
+  is COIN-M `future`. Exchange ids ending in `usdm`, `coinm`, or `futures`
+  resolve to their derivative market regardless of `type`.
+- `GET /api/v1/exchanges` returns the advertised `markets` for each exchange.
+  Use that list instead of hard-coding which products an exchange offers.
+  Binance COIN-M is live-only (`history: false`); it is not replayable from the
+  historical order-book/trade source. Options and margin accounts are not part
+  of the market-data contract yet.
 
 ### Time and numbers
 

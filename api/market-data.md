@@ -28,7 +28,7 @@ any of them the route returns live data.
 | --- | --- | --- | --- |
 | `exchange` | string | Yes | Adapter id, lowercased by the relay |
 | `symbol` | string | Yes | Unified ccxt symbol; the `:` settle suffix is preserved on live and historical routes |
-| `type` | string | No | `spot`, `swap`, or `future`; default `spot`, except derivative adapter ids such as `binanceusdm` and `krakenfutures` |
+| `type` | string | No | `spot`, `swap`, or `future`; inferred from `symbol` when omitted, with derivative adapter ids such as `binanceusdm` and `krakenfutures` keeping their fallback |
 | `since` | integer | No | Epoch ms, inclusive. Selects historical mode |
 | `until` | integer | No | Epoch ms, exclusive. Selects historical mode |
 | `limit` | integer | No | Endpoint-specific cap |

@@ -41,13 +41,20 @@ the OHLCV fallback and the candle tail reconciliation.
 
 ### Symbols and market type
 
-- Binance `swap` maps to `binanceusdm`; `future` still maps to `binancecoinm`
-  for compatibility, but COIN-M is not in the advertised catalog because CHD
-  has no COIN-M history.
+- Binance `swap` maps to `binanceusdm`; `future` maps to `binancecoinm`.
+  COIN-M is advertised as a live-only product (`history: false`) because CHD
+  publishes no COIN-M venue. Live quotes, trades and books work; historical
+  order-book/trade replay does not.
+- Binance USD-M (`binanceusdm`) advertises perpetuals (`swap`) and dated
+  contracts (`future`). Kraken Futures advertises both perpetuals and dated
+  futures. Bybit and OKX advertise spot, perpetual and futures; Bitget and
+  Hyperliquid advertise spot and perpetual.
 - Exchange ids ending in `usdm`, `coinm`, or `futures` are derivative adapters
-  regardless of `type`.
+  regardless of `type`, except that a product explicitly advertised for that id
+  wins (`krakenfutures` + `swap` stays `swap`).
 - Spot and derivative symbols can share a base/quote; use the market type and
   the symbol suffix to distinguish them.
+- Options and margin accounts are not part of the market-data contract yet.
 
 ## Compatibility and versioning
 

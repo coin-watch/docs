@@ -12,7 +12,7 @@ envelope in both live and historical modes.
 | --- | --- | --- | --- | --- |
 | `exchange` | string | Yes | — | Adapter id |
 | `symbol` | string | Yes | — | Unified symbol |
-| `type` | string | No | `spot` | `spot`, `swap`, or `future` |
+| `type` | string | No | inferred from `symbol` | `spot`, `swap`, or `future` |
 
 **Response** — a `TickerSnapshot` with no wrapper:
 
