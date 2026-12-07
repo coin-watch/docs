@@ -118,3 +118,31 @@ hour.
 **Errors:** `400 missing_parameter` (`exchange`), `400 invalid_parameter`
 (`type` not advertised for the exchange), `502` with
 `{ "success": false, "error": "symbol catalog unavailable" }`.
+
+## Stock and equity products
+
+Several supported venues list tokenized stocks and equity perpetuals inside
+their normal `spot`, `swap`, and `future` catalogs. They are not a separate
+market type; use the exchange's symbol convention and the market type:
+
+| Exchange | Example symbol | Market type |
+| --- | --- | --- |
+| `okx` | `XAAPL/USDT` | `spot` |
+| `okx` | `AAPL/USDT:USDT` | `swap` |
+| `bybit` | `AAPLX/USDT` | `spot` |
+| `bybit` | `AAPL/USDT:USDT` | `swap` |
+| `binance` | `AAPLB/USDT` | `spot` |
+| `binanceusdm` | `TSLA/USDT:USDT` | `swap` |
+| `bitget` | `RAAPL/USDT` | `spot` |
+| `hyperliquid` | `AAPL/USDC` | `spot` |
+| `krakenfutures` | `TSLAX/USD:USD` | `swap` |
+
+These symbols follow the same live ticker, trades, order-book, and OHLCV
+routes as any other symbol. The catalog does not yet expose an asset-class
+field, so clients must search by the stock ticker; there is no dedicated
+`Stocks` filter.
+
+Historical replay is not guaranteed for stock products: the CHD venues cover
+crypto instruments, so order-book and footprint history can be partial or
+unsupported. Treat stock products as live data unless a specific symbol is
+verified against the history store.
